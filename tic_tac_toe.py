@@ -1,4 +1,4 @@
-"""משחק איקס-עיגול (טיק טק טו) עם ממשק גרפי ב-Tkinter."""
+"""משחק טיק טק טו בין חתול לכלב, עם ממשק גרפי ב-Tkinter."""
 
 import random
 import tkinter as tk
@@ -14,6 +14,9 @@ CELL_BG = "#313244"
 WIN_BG = "#a6e3a1"
 TEXT = "#cdd6f4"
 COLORS = {"X": "#f38ba8", "O": "#89b4fa"}
+# בלוגיקה השחקנים הם "X" ו-"O"; על המסך הם מוצגים כחיות
+ICONS = {"X": "🐱", "O": "🐶"}
+NAMES = {"X": "החתול", "O": "הכלב"}
 
 
 def find_winner(board):
@@ -60,7 +63,7 @@ def best_move(board, me):
 class TicTacToe:
     def __init__(self, root):
         self.root = root
-        root.title("איקס עיגול")
+        root.title("חתול נגד כלב")
         root.configure(bg=BG, padx=20, pady=20)
         root.resizable(False, False)
 
@@ -116,7 +119,11 @@ class TicTacToe:
         self.over = False
         for button in self.buttons:
             button.config(text="", bg=CELL_BG)
-        self.status.config(text="תור: X", fg=COLORS["X"])
+        self.show_turn()
+
+    def show_turn(self):
+        self.status.config(text=f"תור: {NAMES[self.turn]} {ICONS[self.turn]}",
+                           fg=COLORS[self.turn])
 
     def change_mode(self):
         self.reset_score()
@@ -128,7 +135,8 @@ class TicTacToe:
 
     def update_score(self):
         self.score_label.config(
-            text=f"X: {self.score['X']}    O: {self.score['O']}"
+            text=f"{ICONS['X']} {self.score['X']}    "
+                 f"{ICONS['O']} {self.score['O']}"
                  f"    תיקו: {self.score['draw']}")
 
     def click(self, i):
@@ -150,18 +158,18 @@ class TicTacToe:
     def play(self, i):
         self.board[i] = self.turn
         color = COLORS[self.turn]
-        self.buttons[i].config(text=self.turn, fg=color)
+        self.buttons[i].config(text=ICONS[self.turn], fg=color)
 
         line = find_winner(self.board)
         if line:
             for j in line:
                 self.buttons[j].config(bg=WIN_BG, fg=BG)
-            self.end_game(self.turn, f"{self.turn} ניצח!", color)
+            self.end_game(self.turn, f"{NAMES[self.turn]} ניצח! {ICONS[self.turn]}", color)
         elif "" not in self.board:
             self.end_game("draw", "תיקו!", TEXT)
         else:
             self.turn = "O" if self.turn == "X" else "X"
-            self.status.config(text=f"תור: {self.turn}", fg=COLORS[self.turn])
+            self.show_turn()
 
     def end_game(self, result, message, color):
         self.over = True
